@@ -1,0 +1,6 @@
+target/
+dataset/
+test-photos/
+screenshots/
+.vscode/
+*.class
