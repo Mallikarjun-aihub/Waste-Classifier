@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Waste Classifier — AI Demo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #132a2e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 20px 40px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .badge.ready {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dropzone {
+      border: 2px dashed #475569;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .dropzone img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      object-fit: contain;
+      display: none;
+    }
+
+    .dropzone.has-image img {
+      display: block;
+    }
+
+    .dropzone.has-image .drop-prompt {
+      display: none;
+    }
+
+    .drop-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .drop-prompt strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .drop-prompt span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      flex: 1;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .samples-section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .samples-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .samples-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sample-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      text-transform: capitalize;
+    }
+
+    .sample-chip:hover {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .empty-result {
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .result-box { display: none; }
+    .result-box.visible { display: block; }
+
+    .prediction-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .pred-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pred-emoji {
+      font-size: 2.2rem;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .pred-name {
+      font-size: 1.45rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .pred-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .confidence-pill {
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .confidence-pill.low {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .bin-card {
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      border-left: 4px solid var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .bin-card h4 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+      color: #e2e8f0;
+    }
+
+    .bin-card p {
+      font-size: 0.94rem;
+      color: #f8fafc;
+      line-height: 1.4;
+    }
+
+    .warning-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .warning-banner.visible { display: block; }
+
+    .bars-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .bar-row {
+      margin-bottom: 9px;
+    }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+      text-transform: capitalize;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #475569;
+      transition: width 0.35s ease;
+    }
+
+    .bar-fill.top {
+      background: var(--accent);
+    }
+
+    .history-card {
+      margin-top: 22px;
+    }
+
+    .history-list {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .history-item {
+      min-width: 155px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .history-item img {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .history-item strong {
+      display: block;
+      text-transform: capitalize;
+    }
+
+    .history-item span {
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .loading .spinner { display: inline-block; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>♻️ Smart Waste Classifier</h1>
+        <p>Deep Learning Image Classification for Smart Recycling</p>
+      </div>
+      <div class="badges">
+        <span class="badge">ResNet-18 (PyTorch / DJL)</span>
+        <span class="badge">6 TrashNet Classes</span>
+        <span class="badge ready" id="statusBadge">● Model Ready</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Upload & Samples -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Select Waste Image</span>
+          <span style="font-size:0.8rem;color:var(--muted)" id="fileNameLabel">No file selected</span>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <img id="previewImg" alt="Selected waste preview" />
+          <div class="drop-prompt">
+            <div class="drop-icon">📷</div>
+            <strong>Drag &amp; drop an image here</strong>
+            <span>or click to browse (JPG, PNG)</span>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+
+        <div class="actions">
+          <button class="btn btn-secondary" id="browseBtn" type="button">Choose Image</button>
+          <button class="btn btn-primary" id="classifyBtn" type="button" disabled>
+            <span class="spinner"></span>
+            <span id="classifyBtnText">Classify Waste</span>
+          </button>
+        </div>
+
+        <div class="samples-section" id="samplesSection" style="display:none;">
+          <div class="samples-label">Quick Demo Samples (click to test):</div>
+          <div class="samples-list" id="samplesList"></div>
+        </div>
+      </div>
+
+      <!-- Right: Results -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Prediction &amp; Recycling Bin</span>
+          <span style="font-size:0.8rem;color:var(--muted)" id="inferenceTime"></span>
+        </div>
+
+        <div class="empty-result" id="emptyState">
+          <div style="font-size:2.4rem;">🤖</div>
+          <strong>Waiting for an image</strong>
+          <span>Upload a photo or click a quick demo sample on the left.</span>
+        </div>
+
+        <div class="result-box" id="resultBox">
+          <div class="warning-banner" id="warningBanner">
+            ⚠️ Low confidence (&lt; 60%). The image may be unclear or outside the 6 trained waste categories.
+          </div>
+
+          <div class="prediction-hero">
+            <div class="pred-left">
+              <div class="pred-emoji" id="predEmoji">♻️</div>
+              <div>
+                <div class="pred-name" id="predName">—</div>
+                <div class="pred-sub">Predicted Waste Category</div>
+              </div>
+            </div>
+            <div class="confidence-pill" id="predConf">0.0%</div>
+          </div>
+
+          <div class="bin-card" id="binCard">
+            <h4 id="binTitle">Recommended Bin</h4>
+            <p id="binTip">—</p>
+          </div>
+
+          <div class="bars-title">All Class Probabilities</div>
+          <div id="barsContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card history-card" id="historyCard" style="display:none;">
+      <div class="card-title">
+        <span>Recent Demo Predictions</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const EMOJIS = {
+      cardboard: "📦",
+      glass: "🍾",
+      metal: "🥫",
+      paper: "📄",
+      plastic: "🧴",
+      trash: "🗑️"
+    };
+
+    const BIN_META = {
+      cardboard: { title: "Blue Bin — Paper & Cardboard", color: "#3b82f6", bg: "rgba(59, 130, 246, 0.12)" },
+      paper:     { title: "Blue Bin — Paper & Cardboard", color: "#3b82f6", bg: "rgba(59, 130, 246, 0.12)" },
+      glass:     { title: "Green Bin — Glass Recycling", color: "#10b981", bg: "rgba(16, 185, 129, 0.12)" },
+      metal:     { title: "Yellow Bin — Metal Recyclables", color: "#eab308", bg: "rgba(234, 179, 8, 0.12)" },
+      plastic:   { title: "Yellow Bin — Plastic Recyclables", color: "#06b6d4", bg: "rgba(6, 182, 212, 0.12)" },
+      trash:     { title: "Gray Bin — General Waste", color: "#94a3b8", bg: "rgba(148, 163, 184, 0.12)" }
+    };
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const previewImg = document.getElementById("previewImg");
+    const browseBtn = document.getElementById("browseBtn");
+    const classifyBtn = document.getElementById("classifyBtn");
+    const classifyBtnText = document.getElementById("classifyBtnText");
+    const fileNameLabel = document.getElementById("fileNameLabel");
+
+    const emptyState = document.getElementById("emptyState");
+    const resultBox = document.getElementById("resultBox");
+    const warningBanner = document.getElementById("warningBanner");
+    const predEmoji = document.getElementById("predEmoji");
+    const predName = document.getElementById("predName");
+    const predConf = document.getElementById("predConf");
+    const binCard = document.getElementById("binCard");
+    const binTitle = document.getElementById("binTitle");
+    const binTip = document.getElementById("binTip");
+    const barsContainer = document.getElementById("barsContainer");
+    const inferenceTime = document.getElementById("inferenceTime");
+
+    const historyCard = document.getElementById("historyCard");
+    const historyList = document.getElementById("historyList");
+
+    let currentBlob = null;
+    let currentPreviewUrl = null;
+
+    browseBtn.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("click", () => fileInput.click());
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        setSelectedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        setSelectedFile(fileInput.files[0]);
+      }
+    });
+
+    function setSelectedFile(file) {
+      currentBlob = file;
+      fileNameLabel.textContent = file.name;
+      if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+      currentPreviewUrl = URL.createObjectURL(file);
+      previewImg.src = currentPreviewUrl;
+      dropzone.classList.add("has-image");
+      classifyBtn.disabled = false;
+      runClassification();
+    }
+
+    classifyBtn.addEventListener("click", runClassification);
+
+    async function runClassification() {
+      if (!currentBlob) return;
+      classifyBtn.disabled = true;
+      classifyBtn.classList.add("loading");
+      classifyBtnText.textContent = "Classifying...";
+
+      const start = performance.now();
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: currentBlob
+        });
+        if (!res.ok) throw new Error("Prediction failed");
+        const data = await res.json();
+        const elapsedMs = Math.round(performance.now() - start);
+        renderResult(data, elapsedMs);
+      } catch (err) {
+        alert("Could not classify image: " + err.message);
+      } finally {
+        classifyBtn.disabled = false;
+        classifyBtn.classList.remove("loading");
+        classifyBtnText.textContent = "Classify Waste";
+      }
+    }
+
+    function renderResult(data, elapsedMs) {
+      emptyState.style.display = "none";
+      resultBox.classList.add("visible");
+      inferenceTime.textContent = `Time: ${elapsedMs} ms`;
+
+      const cls = data.bestClass;
+      const pct = (data.confidence * 100).toFixed(1);
+
+      predEmoji.textContent = EMOJIS[cls] || "♻️";
+      predName.textContent = cls;
+      predConf.textContent = `${pct}%`;
+
+      if (data.confidence < 0.60) {
+        predConf.classList.add("low");
+        warningBanner.classList.add("visible");
+      } else {
+        predConf.classList.remove("low");
+        warningBanner.classList.remove("visible");
+      }
+
+      const meta = BIN_META[cls] || { title: "Recycling Guidance", color: "#10b981", bg: "rgba(16,185,129,0.12)" };
+      binCard.style.borderLeftColor = meta.color;
+      binCard.style.background = meta.bg;
+      binTitle.textContent = meta.title;
+      binTip.textContent = data.binTip;
+
+      barsContainer.innerHTML = "";
+      data.allPredictions.forEach((item, idx) => {
+        const p = (item.probability * 100).toFixed(1);
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div class="bar-header">
+            <span>${EMOJIS[item.className] || ""} ${item.className}</span>
+            <span>${p}%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${idx === 0 ? "top" : ""}" style="width: ${p}%"></div>
+          </div>
+        `;
+        barsContainer.appendChild(row);
+      });
+
+      addToHistory(cls, pct, currentPreviewUrl);
+    }
+
+    function addToHistory(cls, pct, imgUrl) {
+      historyCard.style.display = "block";
+      const item = document.createElement("div");
+      item.className = "history-item";
+      item.innerHTML = `
+        <img src="${imgUrl}" alt="${cls}" />
+        <div>
+          <strong>${EMOJIS[cls] || ""} ${cls}</strong>
+          <span>${pct}% conf.</span>
+        </div>
+      `;
+      historyList.prepend(item);
+      while (historyList.children.length > 6) {
+        historyList.removeChild(historyList.lastChild);
+      }
+    }
+
+    async function loadSamples() {
+      try {
+        const res = await fetch("/api/samples");
+        const samples = await res.json();
+        if (!samples.length) return;
+        document.getElementById("samplesSection").style.display = "block";
+        const list = document.getElementById("samplesList");
+        samples.forEach((s) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sample-chip";
+          btn.textContent = `${EMOJIS[s.label] || "🖼️"} ${s.label}`;
+          btn.addEventListener("click", async () => {
+            const imgRes = await fetch(`/api/sample-image?id=${encodeURIComponent(s.id)}`);
+            const blob = await imgRes.blob();
+            const file = new File([blob], s.filename, { type: blob.type || "image/jpeg" });
+            setSelectedFile(file);
+          });
+          list.appendChild(btn);
+        });
+      } catch (_) {}
+    }
+
+    loadSamples();
+  </script>
+</body>
+</html>
