@@ -157,7 +157,10 @@
 
         <div class="flex items-center gap-sm md:gap-md shrink-0">
           <span role="status" class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-accent text-on-accent border border-secondary/40 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+            <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+            </span>
             <span class="font-label text-label-sm whitespace-nowrap">Model Ready</span>
           </span>
 
@@ -305,7 +308,9 @@
 
                 <div class="flex items-center justify-between gap-md rounded-md bg-surface-container-low border border-outline-variant/50 p-md">
                   <div class="flex items-center gap-md">
-                    <div id="predEmoji" class="w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center text-2xl">♻️</div>
+                    <div id="predIconBox" class="w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                      <span id="predIcon" class="material-symbols-outlined text-2xl" aria-hidden="true">recycling</span>
+                    </div>
                     <div>
                       <div id="predName" class="font-headline text-headline-md text-on-surface capitalize">—</div>
                       <div class="text-body-sm text-on-surface-variant">Predicted Waste Category</div>
@@ -343,33 +348,45 @@
             <p class="text-body-md text-on-surface-variant mt-xs">Trained on the TrashNet dataset across 6 common waste streams.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
-            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
-              <div class="text-2xl mb-sm">📦</div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg hover:-translate-y-0.5 hover:shadow-md transition-all duration-state-change">
+              <div class="w-11 h-11 rounded-md bg-info-container text-info flex items-center justify-center mb-md">
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">inventory_2</span>
+              </div>
               <h3 class="font-title text-title-lg text-on-surface">Cardboard</h3>
               <p class="text-body-sm text-on-surface-variant mt-xs">Blue Bin — Flatten boxes and place in paper/cardboard recycling.</p>
             </div>
-            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
-              <div class="text-2xl mb-sm">🍾</div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg hover:-translate-y-0.5 hover:shadow-md transition-all duration-state-change">
+              <div class="w-11 h-11 rounded-md bg-primary-container text-primary flex items-center justify-center mb-md">
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">wine_bar</span>
+              </div>
               <h3 class="font-title text-title-lg text-on-surface">Glass</h3>
               <p class="text-body-sm text-on-surface-variant mt-xs">Green Bin — Rinse bottles and jars before placing in glass recycling.</p>
             </div>
-            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
-              <div class="text-2xl mb-sm">🥫</div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg hover:-translate-y-0.5 hover:shadow-md transition-all duration-state-change">
+              <div class="w-11 h-11 rounded-md bg-[#FFEDD5] text-[#C2410C] flex items-center justify-center mb-md">
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">hardware</span>
+              </div>
               <h3 class="font-title text-title-lg text-on-surface">Metal</h3>
-              <p class="text-body-sm text-on-surface-variant mt-xs">Yellow Bin — Rinse cans and tins and place in metal recyclables.</p>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Orange Bin — Rinse cans and tins and place in metal recyclables.</p>
             </div>
-            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
-              <div class="text-2xl mb-sm">📄</div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg hover:-translate-y-0.5 hover:shadow-md transition-all duration-state-change">
+              <div class="w-11 h-11 rounded-md bg-info-container text-info flex items-center justify-center mb-md">
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">description</span>
+              </div>
               <h3 class="font-title text-title-lg text-on-surface">Paper</h3>
               <p class="text-body-sm text-on-surface-variant mt-xs">Blue Bin — Keep paper dry and clean for paper recycling.</p>
             </div>
-            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
-              <div class="text-2xl mb-sm">🧴</div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg hover:-translate-y-0.5 hover:shadow-md transition-all duration-state-change">
+              <div class="w-11 h-11 rounded-md bg-[#FEF9C3] text-[#A16207] flex items-center justify-center mb-md">
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">local_drink</span>
+              </div>
               <h3 class="font-title text-title-lg text-on-surface">Plastic</h3>
               <p class="text-body-sm text-on-surface-variant mt-xs">Yellow Bin — Rinse containers and place in plastic recycling.</p>
             </div>
-            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
-              <div class="text-2xl mb-sm">🗑️</div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg hover:-translate-y-0.5 hover:shadow-md transition-all duration-state-change">
+              <div class="w-11 h-11 rounded-md bg-surface-container-high text-on-surface-variant flex items-center justify-center mb-md">
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">delete</span>
+              </div>
               <h3 class="font-title text-title-lg text-on-surface">Trash</h3>
               <p class="text-body-sm text-on-surface-variant mt-xs">Gray Bin — Non-recyclable items belong in general waste.</p>
             </div>
@@ -409,29 +426,30 @@
           <div class="font-title text-title-lg text-on-surface">Smart Waste Classifier</div>
           <p class="text-body-sm text-on-surface-variant mt-xs">Built with Java 17, Maven, DJL 0.28.0 (PyTorch), and ResNet-18 fine-tuned on TrashNet.</p>
         </div>
-        <div class="font-mono text-mono-sm text-on-surface-variant">
-          Local Inference Server • Port 8080
+        <div class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-surface-container-low border border-outline-variant/50 font-label text-label-sm text-on-surface-variant">
+          <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">eco</span>
+          <span>TrashNet • 6 Waste Categories</span>
         </div>
       </div>
     </footer>
   </div>
 
   <script>
-    const EMOJIS = {
-      cardboard: "📦",
-      glass: "🍾",
-      metal: "🥫",
-      paper: "📄",
-      plastic: "🧴",
-      trash: "🗑️"
+    const CATEGORY_ICONS = {
+      cardboard: { icon: "inventory_2", boxClass: "bg-info-container text-info" },
+      glass:     { icon: "wine_bar",    boxClass: "bg-primary-container text-primary" },
+      metal:     { icon: "hardware",    boxClass: "bg-[#FFEDD5] text-[#C2410C]" },
+      paper:     { icon: "description", boxClass: "bg-info-container text-info" },
+      plastic:   { icon: "local_drink", boxClass: "bg-[#FEF9C3] text-[#A16207]" },
+      trash:     { icon: "delete",      boxClass: "bg-surface-container-high text-on-surface-variant" }
     };
 
     const BIN_META = {
       cardboard: { title: "Blue Bin — Paper & Cardboard", border: "#1E40AF", bg: "#DBEAFE" },
       paper:     { title: "Blue Bin — Paper & Cardboard", border: "#1E40AF", bg: "#DBEAFE" },
       glass:     { title: "Green Bin — Glass Recycling", border: "#174D38", bg: "#DDF3E5" },
-      metal:     { title: "Yellow Bin — Metal Recyclables", border: "#92400E", bg: "#FEF3C7" },
-      plastic:   { title: "Yellow Bin — Plastic Recyclables", border: "#0E7490", bg: "#CFFAFE" },
+      metal:     { title: "Orange Bin — Metal Recyclables", border: "#C2410C", bg: "#FFEDD5" },
+      plastic:   { title: "Yellow Bin — Plastic Recyclables", border: "#CA8A04", bg: "#FEF9C3" },
       trash:     { title: "Gray Bin — General Waste", border: "#475569", bg: "#E2E8F0" }
     };
 
@@ -456,7 +474,8 @@
     const emptyState = document.getElementById("emptyState");
     const resultBox = document.getElementById("resultBox");
     const warningBanner = document.getElementById("warningBanner");
-    const predEmoji = document.getElementById("predEmoji");
+    const predIconBox = document.getElementById("predIconBox");
+    const predIcon = document.getElementById("predIcon");
     const predName = document.getElementById("predName");
     const predConf = document.getElementById("predConf");
     const binCard = document.getElementById("binCard");
@@ -546,8 +565,10 @@
 
       const cls = data.bestClass;
       const pct = (data.confidence * 100).toFixed(1);
+      const iconMeta = CATEGORY_ICONS[cls] || { icon: "recycling", boxClass: "bg-primary-container text-primary" };
 
-      predEmoji.textContent = EMOJIS[cls] || "♻️";
+      predIconBox.className = `w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${iconMeta.boxClass}`;
+      predIcon.textContent = iconMeta.icon;
       predName.textContent = cls;
       predConf.textContent = `${pct}%`;
 
@@ -570,10 +591,14 @@
       barsContainer.innerHTML = "";
       data.allPredictions.forEach((item, idx) => {
         const p = (item.probability * 100).toFixed(1);
+        const rowIcon = (CATEGORY_ICONS[item.className] || { icon: "recycling" }).icon;
         const row = document.createElement("div");
         row.innerHTML = `
-          <div class="flex justify-between text-body-sm mb-xs capitalize">
-            <span class="font-medium text-on-surface">${EMOJIS[item.className] || ""} ${item.className}</span>
+          <div class="flex justify-between items-center text-body-sm mb-xs capitalize">
+            <span class="inline-flex items-center gap-xs font-medium text-on-surface">
+              <span class="material-symbols-outlined text-base text-on-surface-variant" aria-hidden="true">${rowIcon}</span>
+              <span>${item.className}</span>
+            </span>
             <span class="font-mono text-on-surface-variant">${p}%</span>
           </div>
           <div class="h-2 rounded-full bg-surface-container-high overflow-hidden">
@@ -588,12 +613,16 @@
 
     function addToHistory(cls, pct, imgUrl) {
       historyCard.classList.remove("hidden");
+      const iconMeta = CATEGORY_ICONS[cls] || { icon: "recycling" };
       const item = document.createElement("div");
-      item.className = "min-w-[165px] rounded-md bg-surface-container-low border border-outline-variant/50 p-sm flex items-center gap-sm";
+      item.className = "min-w-[170px] rounded-md bg-surface-container-low border border-outline-variant/50 p-sm flex items-center gap-sm";
       item.innerHTML = `
         <img src="${imgUrl}" alt="${cls}" class="w-11 h-11 rounded-sm object-cover shrink-0" />
         <div class="min-w-0">
-          <div class="font-label text-label-md text-on-surface capitalize truncate">${EMOJIS[cls] || ""} ${cls}</div>
+          <div class="inline-flex items-center gap-xs font-label text-label-md text-on-surface capitalize truncate">
+            <span class="material-symbols-outlined text-sm text-primary" aria-hidden="true">${iconMeta.icon}</span>
+            <span>${cls}</span>
+          </div>
           <div class="font-mono text-mono-sm text-on-surface-variant">${pct}%</div>
         </div>
       `;
@@ -610,12 +639,18 @@
         if (!samples.length) return;
         document.getElementById("samplesSection").classList.remove("hidden");
         const list = document.getElementById("samplesList");
+        const baseChip = "inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-low border border-outline-variant/70 text-body-sm font-medium text-on-surface hover:bg-primary-container hover:border-primary/40 transition-colors capitalize";
+        const activeChip = "inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary text-on-primary border border-primary text-body-sm font-medium transition-colors capitalize";
+
         samples.forEach((s) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "px-md py-xs rounded-full bg-surface-container-low border border-outline-variant/70 text-body-sm font-medium text-on-surface hover:bg-primary-container hover:border-primary/40 transition-colors capitalize";
-          btn.textContent = `${EMOJIS[s.label] || "🖼️"} ${s.label}`;
+          btn.className = baseChip;
+          const chipIcon = (CATEGORY_ICONS[s.label] || { icon: "image" }).icon;
+          btn.innerHTML = `<span class="material-symbols-outlined text-base" aria-hidden="true">${chipIcon}</span><span>${s.label}</span>`;
           btn.addEventListener("click", async () => {
+            list.querySelectorAll("button").forEach((b) => (b.className = baseChip));
+            btn.className = activeChip;
             const imgRes = await fetch(`/api/sample-image?id=${encodeURIComponent(s.id)}`);
             const blob = await imgRes.blob();
             const file = new File([blob], s.filename, { type: blob.type || "image/jpeg" });
