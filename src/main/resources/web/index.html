@@ -1,538 +1,419 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Waste Classifier — AI Demo</title>
+  <title>Smart Waste Classifier — AI-Powered Waste Classification</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#174D38',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#DDF3E5',
+            'on-primary-container': '#002114',
+            'secondary': '#A7C4A0',
+            'on-secondary': '#092009',
+            'secondary-container': '#EAF3E7',
+            'on-secondary-container': '#1E361C',
+            'accent': '#DDF3E5',
+            'on-accent': '#002114',
+            'surface': '#F8FAF5',
+            'on-surface': '#202820',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F2F6EE',
+            'surface-container': '#EAF3E7',
+            'surface-container-high': '#DCE5D9',
+            'on-surface-variant': '#414940',
+            'outline': '#71796F',
+            'outline-variant': '#C0C9BD',
+            'success': '#174D38',
+            'on-success': '#FFFFFF',
+            'success-container': '#DDF3E5',
+            'on-success-container': '#002114',
+            'info': '#1E40AF',
+            'on-info': '#FFFFFF',
+            'info-container': '#DBEAFE',
+            'on-info-container': '#1E3A8A',
+            'warning': '#92400E',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#451A03',
+            'error': '#BA1A1A',
+            'on-error': '#FFFFFF',
+            'error-container': '#FFDAD6',
+            'on-error-container': '#410002'
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px'
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '16px',
+            'lg': '24px',
+            'xl': '32px',
+            '2xl': '48px',
+            '3xl': '64px',
+            'section': '80px'
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Red Hat Mono"', 'monospace']
+          },
+          fontSize: {
+            'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+            'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.7px', fontWeight: '700' }],
+            'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+            'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273449;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #132a2e 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 28px 20px 40px;
-    }
-
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 24px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .title-group h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .title-group p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-top: 4px;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .badge {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 500;
-    }
-
-    .badge.ready {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.12);
-      color: #6ee7b7;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 22px;
-    }
-
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .card-title {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-      color: #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .dropzone {
-      border: 2px dashed #475569;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.55);
-      min-height: 290px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      position: relative;
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
       overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
     }
-
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.08);
+    .dropzone.dragover {
+      border-color: #174D38;
+      background-color: #DDF3E5;
     }
-
-    .dropzone img {
-      max-width: 100%;
-      max-height: 260px;
-      border-radius: 10px;
-      object-fit: contain;
-      display: none;
-    }
-
-    .dropzone.has-image img {
-      display: block;
-    }
-
-    .dropzone.has-image .drop-prompt {
-      display: none;
-    }
-
-    .drop-icon {
-      font-size: 2.5rem;
-      margin-bottom: 10px;
-    }
-
-    .drop-prompt strong {
-      display: block;
-      font-size: 1.05rem;
-      margin-bottom: 4px;
-    }
-
-    .drop-prompt span {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.2s, opacity 0.2s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #052e16;
-      flex: 1;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      color: #ffffff;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #334155;
-    }
-
-    .samples-section {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .samples-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .samples-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .sample-chip {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      text-transform: capitalize;
-    }
-
-    .sample-chip:hover {
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.14);
-    }
-
-    .empty-result {
-      min-height: 290px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: var(--muted);
-      gap: 8px;
-    }
-
-    .result-box { display: none; }
-    .result-box.visible { display: block; }
-
-    .prediction-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .pred-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .pred-emoji {
-      font-size: 2.2rem;
-      width: 52px;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .pred-name {
-      font-size: 1.45rem;
-      font-weight: 700;
-      text-transform: capitalize;
-    }
-
-    .pred-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .confidence-pill {
-      font-size: 1.15rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-
-    .confidence-pill.low {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .bin-card {
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      border-left: 4px solid var(--accent);
-      background: rgba(16, 185, 129, 0.1);
-    }
-
-    .bin-card h4 {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 4px;
-      color: #e2e8f0;
-    }
-
-    .bin-card p {
-      font-size: 0.94rem;
-      color: #f8fafc;
-      line-height: 1.4;
-    }
-
-    .warning-banner {
-      display: none;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      margin-bottom: 14px;
-    }
-
-    .warning-banner.visible { display: block; }
-
-    .bars-title {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .bar-row {
-      margin-bottom: 9px;
-    }
-
-    .bar-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      margin-bottom: 4px;
-      text-transform: capitalize;
-    }
-
-    .bar-track {
-      height: 8px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: #475569;
-      transition: width 0.35s ease;
-    }
-
-    .bar-fill.top {
-      background: var(--accent);
-    }
-
-    .history-card {
-      margin-top: 22px;
-    }
-
-    .history-list {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .history-item {
-      min-width: 155px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.82rem;
-    }
-
-    .history-item img {
-      width: 42px;
-      height: 42px;
-      border-radius: 6px;
-      object-fit: cover;
-    }
-
-    .history-item strong {
-      display: block;
-      text-transform: capitalize;
-    }
-
-    .history-item span {
-      color: var(--muted);
-    }
-
     .spinner {
       width: 16px;
       height: 16px;
-      border: 2px solid rgba(255,255,255,0.3);
+      border: 2px solid rgba(255, 255, 255, 0.35);
       border-top-color: currentColor;
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
       display: none;
     }
-
     .loading .spinner { display: inline-block; }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div class="title-group">
-        <h1>♻️ Smart Waste Classifier</h1>
-        <p>Deep Learning Image Classification for Smart Recycling</p>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-accent selection:text-on-accent">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. Navigation -->
+    <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-outline-variant/40">
+      <div class="max-w-7xl mx-auto px-md md:px-xl h-20 flex items-center justify-between gap-lg">
+        <a href="#home" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shadow-sm" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"></path>
+              <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"></path>
+              <path d="m14 16-3 3 3 3"></path>
+              <path d="M8.293 13.596 7.196 9.5 3.1 10.598"></path>
+              <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"></path>
+              <path d="m13.378 9.633 4.096 1.098 1.097-4.096"></path>
+            </svg>
+          </div>
+          <span class="font-title text-body-lg md:text-title-lg text-on-surface leading-tight truncate">Smart Waste Classifier</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-xl">
+          <a href="#home" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors">Home</a>
+          <a href="#classifier" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">Classifier</a>
+          <a href="#categories" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">Categories</a>
+          <a href="#how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">How It Works</a>
+          <a href="#about" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">About</a>
+        </nav>
+
+        <div class="flex items-center gap-sm md:gap-md shrink-0">
+          <span role="status" class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-accent text-on-accent border border-secondary/40 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+            <span class="font-label text-label-sm whitespace-nowrap">Model Ready</span>
+          </span>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
       </div>
-      <div class="badges">
-        <span class="badge">ResNet-18 (PyTorch / DJL)</span>
-        <span class="badge">6 TrashNet Classes</span>
-        <span class="badge ready" id="statusBadge">● Model Ready</span>
+
+      <div id="mobile-menu" class="hidden md:hidden border-t border-outline-variant/40 bg-surface px-md py-md">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-sm">
+          <a href="#home" class="px-md py-sm rounded-md font-label text-label-lg text-on-surface hover:bg-surface-container-low">Home</a>
+          <a href="#classifier" class="px-md py-sm rounded-md font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low">Classifier</a>
+          <a href="#categories" class="px-md py-sm rounded-md font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low">Categories</a>
+          <a href="#how-it-works" class="px-md py-sm rounded-md font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low">How It Works</a>
+          <a href="#about" class="px-md py-sm rounded-md font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low">About</a>
+        </nav>
       </div>
     </header>
 
-    <div class="grid">
-      <!-- Left: Upload & Samples -->
-      <div class="card">
-        <div class="card-title">
-          <span>1. Select Waste Image</span>
-          <span style="font-size:0.8rem;color:var(--muted)" id="fileNameLabel">No file selected</span>
-        </div>
+    <main class="flex-1">
+      <!-- 2. Hero Section -->
+      <section id="home" class="pt-xl pb-2xl md:pt-2xl md:pb-3xl">
+        <div class="max-w-7xl mx-auto px-md md:px-xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
+          <div class="lg:col-span-7 flex flex-col items-start gap-lg">
+            <span class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-surface-container text-on-secondary-container border border-outline-variant/60 font-label text-label-sm">
+              <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">neurology</span>
+              Java 17 • DJL PyTorch • ResNet-18
+            </span>
 
-        <div class="dropzone" id="dropzone">
-          <img id="previewImg" alt="Selected waste preview" />
-          <div class="drop-prompt">
-            <div class="drop-icon">📷</div>
-            <strong>Drag &amp; drop an image here</strong>
-            <span>or click to browse (JPG, PNG)</span>
-          </div>
-        </div>
-        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+              Give Waste a Second Chance.
+            </h1>
 
-        <div class="actions">
-          <button class="btn btn-secondary" id="browseBtn" type="button">Choose Image</button>
-          <button class="btn btn-primary" id="classifyBtn" type="button" disabled>
-            <span class="spinner"></span>
-            <span id="classifyBtnText">Classify Waste</span>
-          </button>
-        </div>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              Identify waste intelligently, understand where it belongs, and make every disposal decision count.
+            </p>
 
-        <div class="samples-section" id="samplesSection" style="display:none;">
-          <div class="samples-label">Quick Demo Samples (click to test):</div>
-          <div class="samples-list" id="samplesList"></div>
-        </div>
-      </div>
+            <div class="flex flex-wrap items-center gap-md pt-sm">
+              <a href="#classifier" class="inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">center_focus_strong</span>
+                <span>Start Classifying</span>
+              </a>
 
-      <!-- Right: Results -->
-      <div class="card">
-        <div class="card-title">
-          <span>2. Prediction &amp; Recycling Bin</span>
-          <span style="font-size:0.8rem;color:var(--muted)" id="inferenceTime"></span>
-        </div>
-
-        <div class="empty-result" id="emptyState">
-          <div style="font-size:2.4rem;">🤖</div>
-          <strong>Waiting for an image</strong>
-          <span>Upload a photo or click a quick demo sample on the left.</span>
-        </div>
-
-        <div class="result-box" id="resultBox">
-          <div class="warning-banner" id="warningBanner">
-            ⚠️ Low confidence (&lt; 60%). The image may be unclear or outside the 6 trained waste categories.
+              <a href="#categories" class="inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-surface-container-lowest text-primary border border-outline-variant font-label text-label-lg hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors">
+                <span>Explore Categories</span>
+              </a>
+            </div>
           </div>
 
-          <div class="prediction-hero">
-            <div class="pred-left">
-              <div class="pred-emoji" id="predEmoji">♻️</div>
-              <div>
-                <div class="pred-name" id="predName">—</div>
-                <div class="pred-sub">Predicted Waste Category</div>
+          <div class="lg:col-span-5">
+            <div class="rounded-xl bg-surface-container-lowest border border-outline-variant/60 p-lg shadow-[0_12px_40px_rgba(23,77,56,0.08)]">
+              <div class="rounded-lg bg-gradient-to-br from-primary-container via-surface-container to-surface-container-low p-lg flex flex-col items-center text-center gap-md">
+                <div class="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">
+                  <span class="material-symbols-outlined text-3xl" aria-hidden="true">recycling</span>
+                </div>
+                <div>
+                  <div class="font-headline text-headline-sm text-on-primary-container">TrashNet AI Model</div>
+                  <p class="text-body-sm text-on-surface-variant mt-xs">Fine-tuned ResNet-18 trained on 2,527 waste images</p>
+                </div>
+                <div class="grid grid-cols-3 gap-sm w-full pt-sm">
+                  <div class="bg-surface-container-lowest rounded-md p-sm border border-outline-variant/40">
+                    <div class="font-mono text-title-lg text-primary">86%</div>
+                    <div class="text-label-sm text-on-surface-variant">Val Acc</div>
+                  </div>
+                  <div class="bg-surface-container-lowest rounded-md p-sm border border-outline-variant/40">
+                    <div class="font-mono text-title-lg text-primary">6</div>
+                    <div class="text-label-sm text-on-surface-variant">Classes</div>
+                  </div>
+                  <div class="bg-surface-container-lowest rounded-md p-sm border border-outline-variant/40">
+                    <div class="font-mono text-title-lg text-primary">224px</div>
+                    <div class="text-label-sm text-on-surface-variant">Input</div>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="confidence-pill" id="predConf">0.0%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Interactive Classifier Section -->
+      <section id="classifier" class="py-2xl bg-surface-container-low border-y border-outline-variant/40">
+        <div class="max-w-7xl mx-auto px-md md:px-xl">
+          <div class="mb-lg">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">Live Waste Classifier</h2>
+            <p class="text-body-md text-on-surface-variant mt-xs">Upload a waste photo or click a quick demo sample to run live PyTorch inference.</p>
           </div>
 
-          <div class="bin-card" id="binCard">
-            <h4 id="binTitle">Recommended Bin</h4>
-            <p id="binTip">—</p>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+            <!-- Left: Upload & Samples -->
+            <div class="lg:col-span-6 bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-lg shadow-sm flex flex-col">
+              <div class="flex items-center justify-between gap-md mb-md">
+                <span class="font-title text-title-lg text-on-surface">1. Select Waste Image</span>
+                <span id="fileNameLabel" class="font-mono text-mono-sm text-on-surface-variant truncate max-w-[200px]">No file selected</span>
+              </div>
+
+              <div id="dropzone" class="dropzone border-2 border-dashed border-outline-variant rounded-md bg-surface-container-low/60 min-h-[290px] flex flex-col items-center justify-center text-center p-lg cursor-pointer transition-colors">
+                <img id="previewImg" alt="Selected waste preview" class="hidden max-w-full max-h-[260px] rounded-sm object-contain" />
+                <div id="dropPrompt" class="flex flex-col items-center gap-sm">
+                  <div class="w-14 h-14 rounded-full bg-primary-container text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-3xl" aria-hidden="true">add_photo_alternate</span>
+                  </div>
+                  <strong class="font-label text-label-lg text-on-surface">Drag &amp; drop an image here</strong>
+                  <span class="text-body-sm text-on-surface-variant">or click to browse (JPG, PNG, WEBP)</span>
+                </div>
+              </div>
+              <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+
+              <div class="flex flex-wrap gap-sm mt-md">
+                <button id="browseBtn" type="button" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded-md bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container transition-colors">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">upload_file</span>
+                  <span>Choose Image</span>
+                </button>
+                <button id="classifyBtn" type="button" disabled class="flex-1 inline-flex items-center justify-center gap-sm px-lg py-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span class="material-symbols-outlined text-lg" id="classifyIcon" aria-hidden="true">auto_awesome</span>
+                  <span id="classifyBtnText">Classify Waste</span>
+                </button>
+              </div>
+
+              <div id="samplesSection" class="hidden mt-lg pt-md border-t border-outline-variant/50">
+                <div class="font-label text-label-md text-on-surface-variant mb-sm">Quick Demo Samples (click to test):</div>
+                <div id="samplesList" class="flex flex-wrap gap-sm"></div>
+              </div>
+            </div>
+
+            <!-- Right: Results -->
+            <div class="lg:col-span-6 bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-lg shadow-sm flex flex-col">
+              <div class="flex items-center justify-between gap-md mb-md">
+                <span class="font-title text-title-lg text-on-surface">2. Prediction &amp; Recycling Bin</span>
+                <span id="inferenceTime" class="font-mono text-mono-sm text-on-surface-variant"></span>
+              </div>
+
+              <div id="emptyState" class="flex-1 min-h-[290px] flex flex-col items-center justify-center text-center text-on-surface-variant gap-sm p-lg rounded-md bg-surface-container-low/50">
+                <span class="material-symbols-outlined text-4xl text-primary/70" aria-hidden="true">smart_toy</span>
+                <strong class="font-label text-label-lg text-on-surface">Waiting for an image</strong>
+                <span class="text-body-sm max-w-xs">Upload a photo or click a quick demo sample on the left to see the model's prediction.</span>
+              </div>
+
+              <div id="resultBox" class="hidden flex-col gap-md">
+                <div id="warningBanner" class="hidden items-start gap-sm rounded-md bg-warning-container text-on-warning-container border border-warning/30 p-md text-body-sm">
+                  <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">warning</span>
+                  <span>Low confidence (&lt; 60%). The image may be unclear or outside the 6 trained waste categories.</span>
+                </div>
+
+                <div class="flex items-center justify-between gap-md rounded-md bg-surface-container-low border border-outline-variant/50 p-md">
+                  <div class="flex items-center gap-md">
+                    <div id="predEmoji" class="w-12 h-12 rounded-md bg-primary-container text-primary flex items-center justify-center text-2xl">♻️</div>
+                    <div>
+                      <div id="predName" class="font-headline text-headline-md text-on-surface capitalize">—</div>
+                      <div class="text-body-sm text-on-surface-variant">Predicted Waste Category</div>
+                    </div>
+                  </div>
+                  <div id="predConf" class="font-mono text-title-lg px-md py-sm rounded-md bg-primary-container text-on-primary-container border border-secondary/50">0.0%</div>
+                </div>
+
+                <div id="binCard" class="rounded-md p-md border-l-4 border-primary bg-primary-container/60">
+                  <div id="binTitle" class="font-label text-label-sm uppercase tracking-wider text-on-primary-container mb-xs">Recommended Bin</div>
+                  <p id="binTip" class="text-body-md text-on-surface">—</p>
+                </div>
+
+                <div>
+                  <div class="font-label text-label-md text-on-surface-variant mb-sm">All Class Probabilities</div>
+                  <div id="barsContainer" class="flex flex-col gap-sm"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="bars-title">All Class Probabilities</div>
-          <div id="barsContainer"></div>
+          <!-- Recent History -->
+          <div id="historyCard" class="hidden mt-lg bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-lg shadow-sm">
+            <div class="font-title text-title-lg text-on-surface mb-md">Recent Demo Predictions</div>
+            <div id="historyList" class="flex gap-md overflow-x-auto pb-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Categories Section -->
+      <section id="categories" class="py-2xl md:py-3xl">
+        <div class="max-w-7xl mx-auto px-md md:px-xl">
+          <div class="mb-xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">Supported Waste Categories</h2>
+            <p class="text-body-md text-on-surface-variant mt-xs">Trained on the TrashNet dataset across 6 common waste streams.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="text-2xl mb-sm">📦</div>
+              <h3 class="font-title text-title-lg text-on-surface">Cardboard</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Blue Bin — Flatten boxes and place in paper/cardboard recycling.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="text-2xl mb-sm">🍾</div>
+              <h3 class="font-title text-title-lg text-on-surface">Glass</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Green Bin — Rinse bottles and jars before placing in glass recycling.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="text-2xl mb-sm">🥫</div>
+              <h3 class="font-title text-title-lg text-on-surface">Metal</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Yellow Bin — Rinse cans and tins and place in metal recyclables.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="text-2xl mb-sm">📄</div>
+              <h3 class="font-title text-title-lg text-on-surface">Paper</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Blue Bin — Keep paper dry and clean for paper recycling.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="text-2xl mb-sm">🧴</div>
+              <h3 class="font-title text-title-lg text-on-surface">Plastic</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Yellow Bin — Rinse containers and place in plastic recycling.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="text-2xl mb-sm">🗑️</div>
+              <h3 class="font-title text-title-lg text-on-surface">Trash</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Gray Bin — Non-recyclable items belong in general waste.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. How It Works -->
+      <section id="how-it-works" class="py-2xl bg-surface-container-low border-t border-outline-variant/40">
+        <div class="max-w-7xl mx-auto px-md md:px-xl">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-xl">How It Works</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="font-mono text-label-md text-primary mb-xs">STEP 01</div>
+              <h3 class="font-title text-title-lg text-on-surface">Image Upload &amp; Preprocessing</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Images are sent to the Java server, resized to 224×224, converted to tensors, and normalized using ImageNet statistics.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="font-mono text-label-md text-primary mb-xs">STEP 02</div>
+              <h3 class="font-title text-title-lg text-on-surface">ResNet-18 PyTorch Inference</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">Deep Java Library (DJL) runs the fine-tuned ResNet-18 model and applies Softmax to score all 6 waste classes.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-lg">
+              <div class="font-mono text-label-md text-primary mb-xs">STEP 03</div>
+              <h3 class="font-title text-title-lg text-on-surface">Smart Bin Guidance</h3>
+              <p class="text-body-sm text-on-surface-variant mt-xs">The UI displays the predicted category, confidence percentages, and actionable recycling bin instructions.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 6. About / Footer -->
+    <footer id="about" class="bg-surface border-t border-outline-variant/40 py-xl">
+      <div class="max-w-7xl mx-auto px-md md:px-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-md">
+        <div>
+          <div class="font-title text-title-lg text-on-surface">Smart Waste Classifier</div>
+          <p class="text-body-sm text-on-surface-variant mt-xs">Built with Java 17, Maven, DJL 0.28.0 (PyTorch), and ResNet-18 fine-tuned on TrashNet.</p>
+        </div>
+        <div class="font-mono text-mono-sm text-on-surface-variant">
+          Local Inference Server • Port 8080
         </div>
       </div>
-    </div>
-
-    <div class="card history-card" id="historyCard" style="display:none;">
-      <div class="card-title">
-        <span>Recent Demo Predictions</span>
-      </div>
-      <div class="history-list" id="historyList"></div>
-    </div>
+    </footer>
   </div>
 
   <script>
@@ -546,19 +427,29 @@
     };
 
     const BIN_META = {
-      cardboard: { title: "Blue Bin — Paper & Cardboard", color: "#3b82f6", bg: "rgba(59, 130, 246, 0.12)" },
-      paper:     { title: "Blue Bin — Paper & Cardboard", color: "#3b82f6", bg: "rgba(59, 130, 246, 0.12)" },
-      glass:     { title: "Green Bin — Glass Recycling", color: "#10b981", bg: "rgba(16, 185, 129, 0.12)" },
-      metal:     { title: "Yellow Bin — Metal Recyclables", color: "#eab308", bg: "rgba(234, 179, 8, 0.12)" },
-      plastic:   { title: "Yellow Bin — Plastic Recyclables", color: "#06b6d4", bg: "rgba(6, 182, 212, 0.12)" },
-      trash:     { title: "Gray Bin — General Waste", color: "#94a3b8", bg: "rgba(148, 163, 184, 0.12)" }
+      cardboard: { title: "Blue Bin — Paper & Cardboard", border: "#1E40AF", bg: "#DBEAFE" },
+      paper:     { title: "Blue Bin — Paper & Cardboard", border: "#1E40AF", bg: "#DBEAFE" },
+      glass:     { title: "Green Bin — Glass Recycling", border: "#174D38", bg: "#DDF3E5" },
+      metal:     { title: "Yellow Bin — Metal Recyclables", border: "#92400E", bg: "#FEF3C7" },
+      plastic:   { title: "Yellow Bin — Plastic Recyclables", border: "#0E7490", bg: "#CFFAFE" },
+      trash:     { title: "Gray Bin — General Waste", border: "#475569", bg: "#E2E8F0" }
     };
+
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+    mobileMenuBtn.addEventListener("click", () => {
+      const open = !mobileMenu.classList.contains("hidden");
+      mobileMenu.classList.toggle("hidden", open);
+      mobileMenuBtn.setAttribute("aria-expanded", String(!open));
+    });
 
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const previewImg = document.getElementById("previewImg");
+    const dropPrompt = document.getElementById("dropPrompt");
     const browseBtn = document.getElementById("browseBtn");
     const classifyBtn = document.getElementById("classifyBtn");
+    const classifyIcon = document.getElementById("classifyIcon");
     const classifyBtnText = document.getElementById("classifyBtnText");
     const fileNameLabel = document.getElementById("fileNameLabel");
 
@@ -573,7 +464,6 @@
     const binTip = document.getElementById("binTip");
     const barsContainer = document.getElementById("barsContainer");
     const inferenceTime = document.getElementById("inferenceTime");
-
     const historyCard = document.getElementById("historyCard");
     const historyList = document.getElementById("historyList");
 
@@ -612,7 +502,8 @@
       if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
       currentPreviewUrl = URL.createObjectURL(file);
       previewImg.src = currentPreviewUrl;
-      dropzone.classList.add("has-image");
+      previewImg.classList.remove("hidden");
+      dropPrompt.classList.add("hidden");
       classifyBtn.disabled = false;
       runClassification();
     }
@@ -623,6 +514,7 @@
       if (!currentBlob) return;
       classifyBtn.disabled = true;
       classifyBtn.classList.add("loading");
+      classifyIcon.classList.add("hidden");
       classifyBtnText.textContent = "Classifying...";
 
       const start = performance.now();
@@ -641,13 +533,15 @@
       } finally {
         classifyBtn.disabled = false;
         classifyBtn.classList.remove("loading");
+        classifyIcon.classList.remove("hidden");
         classifyBtnText.textContent = "Classify Waste";
       }
     }
 
     function renderResult(data, elapsedMs) {
-      emptyState.style.display = "none";
-      resultBox.classList.add("visible");
+      emptyState.classList.add("hidden");
+      resultBox.classList.remove("hidden");
+      resultBox.classList.add("flex");
       inferenceTime.textContent = `Time: ${elapsedMs} ms`;
 
       const cls = data.bestClass;
@@ -658,16 +552,18 @@
       predConf.textContent = `${pct}%`;
 
       if (data.confidence < 0.60) {
-        predConf.classList.add("low");
-        warningBanner.classList.add("visible");
+        predConf.className = "font-mono text-title-lg px-md py-sm rounded-md bg-warning-container text-on-warning-container border border-warning/40";
+        warningBanner.classList.remove("hidden");
+        warningBanner.classList.add("flex");
       } else {
-        predConf.classList.remove("low");
-        warningBanner.classList.remove("visible");
+        predConf.className = "font-mono text-title-lg px-md py-sm rounded-md bg-primary-container text-on-primary-container border border-secondary/50";
+        warningBanner.classList.add("hidden");
+        warningBanner.classList.remove("flex");
       }
 
-      const meta = BIN_META[cls] || { title: "Recycling Guidance", color: "#10b981", bg: "rgba(16,185,129,0.12)" };
-      binCard.style.borderLeftColor = meta.color;
-      binCard.style.background = meta.bg;
+      const meta = BIN_META[cls] || { title: "Recommended Bin", border: "#174D38", bg: "#DDF3E5" };
+      binCard.style.borderLeftColor = meta.border;
+      binCard.style.backgroundColor = meta.bg;
       binTitle.textContent = meta.title;
       binTip.textContent = data.binTip;
 
@@ -675,14 +571,13 @@
       data.allPredictions.forEach((item, idx) => {
         const p = (item.probability * 100).toFixed(1);
         const row = document.createElement("div");
-        row.className = "bar-row";
         row.innerHTML = `
-          <div class="bar-header">
-            <span>${EMOJIS[item.className] || ""} ${item.className}</span>
-            <span>${p}%</span>
+          <div class="flex justify-between text-body-sm mb-xs capitalize">
+            <span class="font-medium text-on-surface">${EMOJIS[item.className] || ""} ${item.className}</span>
+            <span class="font-mono text-on-surface-variant">${p}%</span>
           </div>
-          <div class="bar-track">
-            <div class="bar-fill ${idx === 0 ? "top" : ""}" style="width: ${p}%"></div>
+          <div class="h-2 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-bar-fill ease-bar-fill ${idx === 0 ? "bg-primary" : "bg-secondary"}" style="width: ${p}%"></div>
           </div>
         `;
         barsContainer.appendChild(row);
@@ -692,14 +587,14 @@
     }
 
     function addToHistory(cls, pct, imgUrl) {
-      historyCard.style.display = "block";
+      historyCard.classList.remove("hidden");
       const item = document.createElement("div");
-      item.className = "history-item";
+      item.className = "min-w-[165px] rounded-md bg-surface-container-low border border-outline-variant/50 p-sm flex items-center gap-sm";
       item.innerHTML = `
-        <img src="${imgUrl}" alt="${cls}" />
-        <div>
-          <strong>${EMOJIS[cls] || ""} ${cls}</strong>
-          <span>${pct}% conf.</span>
+        <img src="${imgUrl}" alt="${cls}" class="w-11 h-11 rounded-sm object-cover shrink-0" />
+        <div class="min-w-0">
+          <div class="font-label text-label-md text-on-surface capitalize truncate">${EMOJIS[cls] || ""} ${cls}</div>
+          <div class="font-mono text-mono-sm text-on-surface-variant">${pct}%</div>
         </div>
       `;
       historyList.prepend(item);
@@ -713,12 +608,12 @@
         const res = await fetch("/api/samples");
         const samples = await res.json();
         if (!samples.length) return;
-        document.getElementById("samplesSection").style.display = "block";
+        document.getElementById("samplesSection").classList.remove("hidden");
         const list = document.getElementById("samplesList");
         samples.forEach((s) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "sample-chip";
+          btn.className = "px-md py-xs rounded-full bg-surface-container-low border border-outline-variant/70 text-body-sm font-medium text-on-surface hover:bg-primary-container hover:border-primary/40 transition-colors capitalize";
           btn.textContent = `${EMOJIS[s.label] || "🖼️"} ${s.label}`;
           btn.addEventListener("click", async () => {
             const imgRes = await fetch(`/api/sample-image?id=${encodeURIComponent(s.id)}`);

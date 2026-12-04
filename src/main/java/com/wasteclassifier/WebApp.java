@@ -69,7 +69,8 @@ public class WebApp {
             }
         }));
 
-        HttpServer server = startServer(DEFAULT_PORT);
+        int preferredPort = resolvePort(DEFAULT_PORT);
+        HttpServer server = startServer(preferredPort);
         int port = server.getAddress().getPort();
         String url = "http://localhost:" + port;
 
@@ -180,11 +181,22 @@ public class WebApp {
         tryOpenBrowser(url);
     }
 
+    private static int resolvePort(int fallbackPort) {
+        String envPort = System.getenv("PORT");
+        if (envPort != null && !envPort.trim().isEmpty()) {
+            try {
+                return Integer.parseInt(envPort.trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return fallbackPort;
+    }
+
     private static HttpServer startServer(int preferredPort) throws IOException {
         try {
-            return HttpServer.create(new InetSocketAddress("127.0.0.1", preferredPort), 0);
+            return HttpServer.create(new InetSocketAddress("0.0.0.0", preferredPort), 0);
         } catch (BindException e) {
-            return HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            return HttpServer.create(new InetSocketAddress("0.0.0.0", 0), 0);
         }
     }
 
